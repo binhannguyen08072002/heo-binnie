@@ -331,6 +331,7 @@ const DEF={coins:120,lvl:1,xp:0,s:{food:65,energy:80,fun:55,clean:70},inv:{milk:
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('meobo')||'{}'))}catch(e){S=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem('meobo',JSON.stringify(S))}catch(e){}};
+const gcT={};function track(p,t){const n=Date.now();if(n-(gcT[p]||0)<60000)return;gcT[p]=n;try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t,event:true})}catch(e){}}
 let room='living';
 const T={on:false,fb:false,busy:false,pre:[],rec:null};
 
@@ -474,7 +475,7 @@ function setRoom(r){
  if((r==='kitchen'||r==='bath')&&(hints[r]=(hints[r]||0)+1)<=2)setTimeout(()=>{if(room===r)say(r==='kitchen'?'Kéo đồ ăn tới miệng Binnie nha!':'Lấy xà phòng chà cho Binnie đi!',2600)},400);
 }
 function setSleep(on){
- S.sleep=on;$('#stage').classList.toggle('dark',on);
+ S.sleep=on;if(on)track('ngu','Ru ngủ');$('#stage').classList.toggle('dark',on);
  if(room==='bed'){$('#roomBg').innerHTML=roomSVG('bed');$('#bedL').innerHTML=bedSVG();renderTray()}
  faceLock=0;updateFace();save();
 }
@@ -501,7 +502,7 @@ function feed(id,btn){
  if(S.sleep)return;
  if(!(S.inv[id]>0)){openShop('food');toast('Hết '+f.n+' rồi, mua thêm nhé!');return}
  if(S.s.food>=97){emote('eO','mSad','brS',1200);anim('no');say('Binnie no căng bụng rồi!');return}
- const r=btn.getBoundingClientRect();S.inv[id]--;renderTray();
+ const r=btn.getBoundingClientRect();S.inv[id]--;renderTray();track('cho-an','Cho ăn');
  const m=catPt(150,152),el=document.createElement('div');
  el.innerHTML=`<svg style="width:52px;height:52px"><use href="#${f.ic}"/></svg>`;el.style.cssText=`position:fixed;left:${r.left+11}px;top:${r.top+11}px;z-index:50;pointer-events:none`;document.body.appendChild(el);
  emote('eO','mOp',null,900);
@@ -543,7 +544,7 @@ function rinse(){
  const n=TP.shower,M=$('#catsvg').getScreenCTM(),R=PR.getScreenCTM().inverse(),pt=PR.createSVGPoint(),sc=Math.hypot(M.a,M.b)*Math.hypot(R.a,R.b),now=Date.now();
  const map=(x,y)=>{pt.x=x;pt.y=y;return pt.matrixTransform(M).matrixTransform(R)};let ch=0;
  for(const b of $('#bub').children){if(b.dataset.r)continue;const c=map(+b.getAttribute('cx'),+b.getAttribute('cy')),dy=c.y-n.y;
-  if(dy>0&&dy<330&&Math.abs(c.x-n.x)<22+dy*.17+b.getAttribute('r')*sc*.8){b.dataset.r=1;b.classList.add('rinse');setTimeout(()=>b.remove(),300);bubN--;rinsed++;ch=1;stat('clean',2.4)}}
+  if(dy>0&&dy<330&&Math.abs(c.x-n.x)<22+dy*.17+b.getAttribute('r')*sc*.8){b.dataset.r=1;b.classList.add('rinse');setTimeout(()=>b.remove(),300);bubN--;rinsed++;ch=1;stat('clean',2.4);track('tam','Tắm')}}
  const a=map(10,4),z=map(290,264),hw=22+Math.max(0,a.y-n.y)*.17;
  if(n.y<z.y-30&&a.y-n.y<330&&n.x+hw>a.x&&n.x-hw<z.x){if(now>happyT)hold('eC','mOp',450);if(now-wetT>1000){wetT=now;stat('clean',1);ch=1}
   if(!wetSaid){wetSaid=true;if(!bubN&&!rinsed)say('Chà xà phòng trước cho thơm nha!',2200);else{sfx.oink(1.2);say('Ụt ịt, mát quá!')}}}
@@ -577,7 +578,7 @@ function renderShop(tab){
  $('#shopBody').innerHTML=h;
 }
 function buy(key){
- const[k,id]=key.split(':');
+ const[k,id]=key.split(':');track('mua-do','Mua đồ');
  if(k==='food'){const f=FOODS.find(x=>x.id===id);if(S.coins<f.p)return;S.coins-=f.p;S.inv[id]=(S.inv[id]||0)+1;sfx.coin()}
  if(k==='wear'){const w=WEAR.find(x=>x.id===id);if(!S.own.includes(id)){if(S.coins<w.p)return;S.coins-=w.p;S.own.push(id);sfx.coin()}else sfx.blip();S.wear[w.slot]=S.wear[w.slot]===id?undefined:id;applyWear();emote('eH','mOp',null,900);anim('hop')}
  if(k==='wall'){const w=WALLS.find(x=>x.id===id);if(!S.walls.includes(id)){if(S.coins<w.p)return;S.coins-=w.p;S.walls.push(id);sfx.coin()}S.wall=id;$('#roomBg').innerHTML=roomSVG(room)}
@@ -691,7 +692,7 @@ function hud(s,c,l){$('#gS').textContent=s;$('#gC').textContent=c;$('#gL').inner
 function gModal(t,big,p,btns){$('#gmT').textContent=t;$('#gmB').innerHTML=big;$('#gmP').textContent=p;$('#gmA').innerHTML=btns;$('#gm').classList.add('open')}
 function openGame(id){
  if(T.on)talkStop();
- $('#games').classList.remove('open');G.id=id;G.game=GAMES[id];$('#game').classList.add('open');size();
+ track('tro-choi-'+id,'Chơi '+({catch:'Hứng dâu',jump:'Nhảy mây',mem:'Lật thẻ'}[id]||id));$('#games').classList.remove('open');G.id=id;G.game=GAMES[id];$('#game').classList.add('open');size();
  $('#mem').classList.toggle('on',id==='mem');cv.style.display=id==='mem'?'none':'';
  if(id==='mem')Mem.init();else{G.game.init();G.game.draw(ctx,G.W,G.H)}
  hud('',0,'');gModal(G.game.name,'',G.game.how,'<button class="btn" data-g="start">Bắt đầu</button>');
@@ -737,6 +738,7 @@ function useFallback(){T.fb=true;renderTray();toast('Trình duyệt chặn micro
 async function talkStart(){
  const a=ac();if(!a){toast('Bật âm thanh lên để Binnie nói được nhé');return}
  if(S.sleep)return;
+ track('noi-chuyen','Nói chuyện');
  if(!micAllowed())return useFallback();
  try{T.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){T.stream=null;T.fb=true;renderTray();toast(e&&e.name==='NotAllowedError'?'Bạn chưa cho phép micro. Bấm Ghi âm để thu bằng máy.':'Không mở được micro. Bấm Ghi âm để thu bằng máy.');return}
  T.src=a.createMediaStreamSource(T.stream);T.proc=a.createScriptProcessor(2048,1,1);T.sink=a.createGain();T.sink.gain.value=0;
@@ -807,5 +809,6 @@ if(S.gift!==today()){S.gift=today();S.coins+=50;save();renderHud();popup('<svg c
 setTimeout(()=>say('Ụt ịt~ Chào bạn!',2200),600);
 }
 </script>
+<script data-goatcounter="https://an08072002.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
