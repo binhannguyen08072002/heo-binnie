@@ -331,6 +331,8 @@ const DEF={coins:120,lvl:1,xp:0,s:{food:65,energy:80,fun:55,clean:70},inv:{milk:
 let S;
 try{S=Object.assign(structuredClone(DEF),JSON.parse(localStorage.getItem('meobo')||'{}'))}catch(e){S=structuredClone(DEF)}
 const save=()=>{try{localStorage.setItem('meobo',JSON.stringify(S))}catch(e){}};
+let gcN=0;function gcVisit(){if(gcN<0||gcN>20)return;if(!(window.goatcounter&&goatcounter.count)){gcN++;setTimeout(gcVisit,1500);return}gcN=-1;try{goatcounter.count()}catch(e){}}
+addEventListener('pointerdown',gcVisit,{capture:true,once:true});addEventListener('keydown',gcVisit,{capture:true,once:true});
 const gcT={};function track(p,t){const n=Date.now();if(n-(gcT[p]||0)<60000)return;gcT[p]=n;try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:p,title:t,event:true})}catch(e){}}
 let room='living';
 const T={on:false,fb:false,busy:false,pre:[],rec:null};
@@ -809,6 +811,6 @@ if(S.gift!==today()){S.gift=today();S.coins+=50;save();renderHud();popup('<svg c
 setTimeout(()=>say('Ụt ịt~ Chào bạn!',2200),600);
 }
 </script>
-<script data-goatcounter="https://an08072002.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://an08072002.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
